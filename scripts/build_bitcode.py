@@ -75,7 +75,9 @@ def main() -> int:
                     continue
                 filtered.append(token)
             output = OUTPUT / f"{example.name}_{source.stem}.bc"
-            run([clang, *filtered, "-emit-llvm", "-c", "-o", str(output)], cwd=Path(match["directory"]))
+            # Debug info can emit #dbg_value(ptr poison) for optimized-out parameters.
+            # The ESPB translator must not treat those debug-only values as operands.
+            run([clang, *filtered, "-g0", "-emit-llvm", "-c", "-o", str(output)], cwd=Path(match["directory"]))
             print(f"BITCODE_OUTPUT={output}")
     finally:
         if saved is not None:
