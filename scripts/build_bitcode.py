@@ -59,7 +59,16 @@ def main() -> int:
             match = next((entry for entry in commands if Path(entry["file"]).name == source.name), None)
             if match is None:
                 raise RuntimeError(f"No compile command found for {source.name}")
-            argv = match.get("arguments") or shlex.split(match["command"])
+            if match.get("arguments"):
+                argv = list(match["arguments"])
+            else:
+                # CMake's Windows compile_commands.json uses backslashes in
+                # the source path; POSIX shlex treats them as escapes. Normalize
+                # that one path before tokenizing the command string.
+                command = match["command"].replace(
+                    match["file"], match["file"].replace("\\", "/")
+                )
+                argv = shlex.split(command)
             argv = list(argv)
             argv[0] = clang
             filtered = []

@@ -1585,7 +1585,7 @@ void test_second()
 
 // --- Test FreeRTOS xTaskCreate with non-zero pvParameter ---
     printf("--- Testing FreeRTOS xTaskCreate ---\n");
-   xTaskCreate(&counter_task, "counter_task", 4048, (void*)0xAABBCCDD, 5, &counter_task_handle);
+   xTaskCreate(&counter_task, "counter_task", 8192, (void*)0xAABBCCDD, 5, &counter_task_handle);
   // xTaskCreate(&counter_task, "counter_task", 4048, (void*)0xAABBCCDD, 5, NULL);
 
 
