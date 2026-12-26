@@ -1635,12 +1635,94 @@ void test_second()
     */
 }
 
+static volatile uint64_t shadow_stack_seed = 1ULL;
+static volatile uint64_t shadow_stack_growth_sink;
+
+/* Keep many independent values live across recursive CALLs. */
+__attribute__((noinline))
+static uint64_t shadow_stack_growth_recurse(uint32_t depth)
+{
+    uint64_t a0 = shadow_stack_seed;
+    uint64_t a1 = shadow_stack_seed;
+    uint64_t a2 = shadow_stack_seed;
+    uint64_t a3 = shadow_stack_seed;
+    uint64_t a4 = shadow_stack_seed;
+    uint64_t a5 = shadow_stack_seed;
+    uint64_t a6 = shadow_stack_seed;
+    uint64_t a7 = shadow_stack_seed;
+    uint64_t a8 = shadow_stack_seed;
+    uint64_t a9 = shadow_stack_seed;
+    uint64_t a10 = shadow_stack_seed;
+    uint64_t a11 = shadow_stack_seed;
+    uint64_t a12 = shadow_stack_seed;
+    uint64_t a13 = shadow_stack_seed;
+    uint64_t a14 = shadow_stack_seed;
+    uint64_t a15 = shadow_stack_seed;
+    uint64_t a16 = shadow_stack_seed;
+    uint64_t a17 = shadow_stack_seed;
+    uint64_t a18 = shadow_stack_seed;
+    uint64_t a19 = shadow_stack_seed;
+    uint64_t a20 = shadow_stack_seed;
+    uint64_t a21 = shadow_stack_seed;
+    uint64_t a22 = shadow_stack_seed;
+    uint64_t a23 = shadow_stack_seed;
+    uint64_t a24 = shadow_stack_seed;
+    uint64_t a25 = shadow_stack_seed;
+    uint64_t a26 = shadow_stack_seed;
+    uint64_t a27 = shadow_stack_seed;
+    uint64_t a28 = shadow_stack_seed;
+    uint64_t a29 = shadow_stack_seed;
+    uint64_t a30 = shadow_stack_seed;
+    uint64_t a31 = shadow_stack_seed;
+    uint64_t a32 = shadow_stack_seed;
+    uint64_t a33 = shadow_stack_seed;
+    uint64_t a34 = shadow_stack_seed;
+    uint64_t a35 = shadow_stack_seed;
+    uint64_t a36 = shadow_stack_seed;
+    uint64_t a37 = shadow_stack_seed;
+    uint64_t a38 = shadow_stack_seed;
+    uint64_t a39 = shadow_stack_seed;
+    uint64_t a40 = shadow_stack_seed;
+    uint64_t a41 = shadow_stack_seed;
+    uint64_t a42 = shadow_stack_seed;
+    uint64_t a43 = shadow_stack_seed;
+    uint64_t a44 = shadow_stack_seed;
+    uint64_t a45 = shadow_stack_seed;
+    uint64_t a46 = shadow_stack_seed;
+    uint64_t a47 = shadow_stack_seed;
+    uint64_t nested = 0;
+    if (depth != 0) {
+        nested = shadow_stack_growth_recurse(depth - 1);
+    }
+    /* Values loaded before CALL are consumed after it, forcing a large live frame. */
+    uint64_t frame_sum = a0 + a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9 + a10 + a11 + a12 + a13 + a14 + a15 + a16 + a17 + a18 + a19 + a20 + a21 + a22 + a23 + a24 + a25 + a26 + a27 + a28 + a29 + a30 + a31 + a32 + a33 + a34 + a35 + a36 + a37 + a38 + a39 + a40 + a41 + a42 + a43 + a44 + a45 + a46 + a47;
+    shadow_stack_growth_sink = shadow_stack_growth_sink + frame_sum;
+    return nested + frame_sum;
+}
+
+__attribute__((noinline))
+static void test_shadow_stack_growth(void)
+{
+    const uint64_t expected = 816ULL;
+    shadow_stack_growth_sink = 0;
+    const uint64_t actual = shadow_stack_growth_recurse(16);
+    const uint64_t sink = shadow_stack_growth_sink;
+    if (actual == expected && sink == expected) {
+        printf("SHADOW_STACK_GROWTH PASS result=%llu sink=%llu expected=%llu depth=16 live=48\n",
+               (unsigned long long)actual, (unsigned long long)sink, (unsigned long long)expected);
+    } else {
+        printf("SHADOW_STACK_GROWTH FAIL result=%llu sink=%llu expected=%llu\n",
+               (unsigned long long)actual, (unsigned long long)sink, (unsigned long long)expected);
+    }
+}
+
 void app_main(void)
 {
  
 
 
     printf("Hello world!\n\n");
+    test_shadow_stack_growth();
  
     test_call_indirect_ptr_unsafe();//
     test_table_operations();//
